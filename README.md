@@ -14,6 +14,14 @@ LeafGuard AI is a mobile-first Progressive Web App (PWA) that identifies plant d
 
 ---
 
+## 🎬 Demo
+
+[![LeafGuard AI Demo](https://img.youtube.com/vi/EIP9R03N7TI/maxresdefault.jpg)](https://youtu.be/EIP9R03N7TI)
+
+▶️ **[Watch the full demo on YouTube](https://youtu.be/EIP9R03N7TI)**
+
+---
+
 ## ✨ Features
 
 | Feature | Description |
@@ -249,7 +257,9 @@ Body: file (image/jpeg or image/png)
 
 ---
 
+## 📜 License
 
+This project is open source. Feel free to fork, star ⭐, and contribute.
 
 ---
 
