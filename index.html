@@ -1,0 +1,782 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeafGuard AI – Plant Disease Detection</title>
+  <meta name="description" content="Instantly identify plant diseases with AI. LeafGuard AI helps farmers, gardeners, and agriculture students protect their crops using just a smartphone camera." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #2E7D32;
+      --primary-light: #43A047;
+      --primary-dark: #1B5E20;
+      --secondary: #A5D6A7;
+      --accent: #FF9800;
+      --accent-dark: #F57C00;
+      --bg: #F1F8E9;
+      --card: #ffffff;
+      --text: #1a1a2e;
+      --muted: #6b7280;
+      --border: rgba(0,0,0,0.08);
+      --radius: 1rem;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-logo svg { width: 36px; height: 36px; }
+    .nav-logo span { font-size: 1.1rem; font-weight: 700; color: var(--primary); }
+    .nav-links { display: flex; align-items: center; gap: 2rem; }
+    .nav-links a { text-decoration: none; color: var(--muted); font-size: 0.9rem; font-weight: 500; transition: color .2s; }
+    .nav-links a:hover { color: var(--primary); }
+    .nav-cta {
+      background: var(--primary); color: #fff;
+      padding: 0.5rem 1.25rem; border-radius: 2rem;
+      font-size: 0.875rem; font-weight: 600;
+      text-decoration: none; transition: background .2s, transform .15s;
+    }
+    .nav-cta:hover { background: var(--primary-light); transform: translateY(-1px); }
+    .nav-mobile-toggle { display: none; background: none; border: none; cursor: pointer; color: var(--primary); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 6rem 2rem 4rem;
+      background: linear-gradient(135deg, #E8F5E9 0%, #F1F8E9 50%, #FFF8E1 100%);
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; top: -200px; right: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(165,214,167,0.3) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .hero::after {
+      content: '';
+      position: absolute; bottom: -150px; left: -150px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(255,152,0,0.1) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .hero-inner {
+      max-width: 1200px; margin: 0 auto; width: 100%;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+      position: relative; z-index: 1;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(46,125,50,0.1); color: var(--primary);
+      padding: 0.35rem 0.9rem; border-radius: 2rem;
+      font-size: 0.8rem; font-weight: 600; margin-bottom: 1.25rem;
+      border: 1px solid rgba(46,125,50,0.2);
+    }
+    .hero-badge span { width: 6px; height: 6px; background: var(--primary); border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 800; line-height: 1.15;
+      color: var(--text); margin-bottom: 1.25rem;
+    }
+    .hero h1 em { font-style: normal; color: var(--primary); }
+    .hero p {
+      font-size: 1.1rem; color: var(--muted);
+      max-width: 480px; margin-bottom: 2rem; line-height: 1.7;
+    }
+    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--primary); color: #fff;
+      padding: 0.85rem 1.75rem; border-radius: 2rem;
+      font-weight: 600; font-size: 1rem; text-decoration: none;
+      transition: background .2s, transform .15s, box-shadow .2s;
+      box-shadow: 0 4px 20px rgba(46,125,50,0.3);
+    }
+    .btn-primary:hover { background: var(--primary-light); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(46,125,50,0.35); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #fff; color: var(--primary);
+      padding: 0.85rem 1.75rem; border-radius: 2rem;
+      font-weight: 600; font-size: 1rem; text-decoration: none;
+      border: 2px solid var(--primary);
+      transition: background .2s, transform .15s;
+    }
+    .btn-secondary:hover { background: rgba(46,125,50,0.05); transform: translateY(-2px); }
+    .hero-stats {
+      display: flex; gap: 2rem; margin-top: 2.5rem; flex-wrap: wrap;
+    }
+    .hero-stat { }
+    .hero-stat strong { display: block; font-size: 1.6rem; font-weight: 800; color: var(--primary); }
+    .hero-stat span { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+
+    /* Phone mockup */
+    .hero-visual { display: flex; justify-content: center; align-items: center; }
+    .phone-wrap {
+      position: relative;
+      animation: float 4s ease-in-out infinite;
+    }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-16px)} }
+    .phone {
+      width: 280px; height: 560px;
+      background: #111;
+      border-radius: 40px;
+      border: 8px solid #222;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.25), 0 0 0 1px rgba(255,255,255,0.05);
+      overflow: hidden;
+      position: relative;
+    }
+    .phone-notch {
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 100px; height: 28px;
+      background: #111; border-radius: 0 0 18px 18px; z-index: 10;
+    }
+    .phone-screen {
+      width: 100%; height: 100%;
+      background: linear-gradient(160deg, #E8F5E9 0%, #ffffff 100%);
+      display: flex; flex-direction: column;
+      padding: 36px 16px 16px;
+    }
+    .phone-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .phone-header-title { font-size: 0.75rem; font-weight: 700; color: var(--primary); }
+    .phone-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--secondary); display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 700; color: var(--primary-dark); }
+    .phone-greeting { font-size: 0.85rem; font-weight: 700; color: var(--primary); margin-bottom: 12px; line-height: 1.3; }
+    .phone-card {
+      background: #fff; border-radius: 14px; padding: 12px;
+      margin-bottom: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .phone-card-title { font-size: 0.7rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+    .phone-card-sub { font-size: 0.6rem; color: var(--muted); margin-bottom: 8px; }
+    .phone-scan-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--primary); color: #fff;
+      padding: 5px 10px; border-radius: 8px; font-size: 0.6rem; font-weight: 600;
+    }
+    .phone-upload-card {
+      background: var(--secondary); border-radius: 14px; padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .phone-upload-title { font-size: 0.65rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 2px; }
+    .phone-upload-sub { font-size: 0.55rem; color: var(--primary-dark); opacity: 0.7; }
+    .phone-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
+    .phone-stat-card {
+      background: #fff; border-radius: 10px; padding: 8px;
+      text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+    .phone-stat-num { font-size: 0.85rem; font-weight: 800; color: var(--primary); }
+    .phone-stat-label { font-size: 0.5rem; color: var(--muted); }
+    .phone-glow {
+      position: absolute; bottom: -60px; left: 50%; transform: translateX(-50%);
+      width: 200px; height: 120px;
+      background: radial-gradient(ellipse, rgba(46,125,50,0.25) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    /* ── SECTION SHARED ── */
+    section { padding: 5rem 2rem; }
+    .section-inner { max-width: 1200px; margin: 0 auto; }
+    .section-label {
+      display: inline-block;
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--primary);
+      background: rgba(46,125,50,0.08); padding: 0.3rem 0.8rem;
+      border-radius: 2rem; margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+      font-weight: 800; color: var(--text); margin-bottom: 1rem; line-height: 1.2;
+    }
+    .section-title em { font-style: normal; color: var(--primary); }
+    .section-sub { font-size: 1.05rem; color: var(--muted); max-width: 560px; line-height: 1.7; }
+    .text-center { text-align: center; }
+    .text-center .section-sub { margin: 0 auto; }
+
+    /* ── FEATURES ── */
+    #features { background: #fff; }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem; margin-top: 3rem;
+    }
+    .feature-card {
+      background: var(--bg); border-radius: var(--radius);
+      padding: 1.75rem; border: 1px solid var(--border);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .feature-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.08); }
+    .feature-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1rem; font-size: 1.5rem;
+    }
+    .feature-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--text); }
+    .feature-card p { font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── HOW IT WORKS ── */
+    #how { background: linear-gradient(135deg, #E8F5E9 0%, #F1F8E9 100%); }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; margin-top: 3rem; }
+    .step { text-align: center; position: relative; }
+    .step-num {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: var(--primary); color: #fff;
+      font-size: 1.25rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1rem;
+      box-shadow: 0 4px 16px rgba(46,125,50,0.3);
+    }
+    .step-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+    .step h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--text); }
+    .step p { font-size: 0.875rem; color: var(--muted); line-height: 1.6; }
+    .step-connector {
+      display: none;
+    }
+
+    /* ── DISEASES ── */
+    #diseases { background: #fff; }
+    .diseases-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 1rem; margin-top: 2.5rem;
+    }
+    .disease-chip {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 0.75rem; padding: 0.75rem 1rem;
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.85rem; font-weight: 500; color: var(--text);
+      transition: background .2s, border-color .2s;
+    }
+    .disease-chip:hover { background: rgba(46,125,50,0.06); border-color: var(--primary); }
+    .disease-chip .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dot-high { background: var(--accent); }
+    .dot-medium { background: #EAB308; }
+    .dot-low { background: var(--primary); }
+    .diseases-note { margin-top: 1.5rem; text-align: center; font-size: 0.875rem; color: var(--muted); }
+    .diseases-note strong { color: var(--primary); }
+
+    /* ── LEARN ── */
+    #learn { background: linear-gradient(135deg, #F1F8E9 0%, #FFF8E1 100%); }
+    .learn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-top: 2.5rem; }
+    .learn-card {
+      background: #fff; border-radius: var(--radius);
+      overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .learn-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.1); }
+    .learn-card-img {
+      height: 140px; display: flex; align-items: center; justify-content: center;
+      font-size: 3.5rem;
+    }
+    .learn-card-body { padding: 1rem 1.25rem 1.25rem; }
+    .learn-card-tag {
+      display: inline-block; font-size: 0.7rem; font-weight: 600;
+      padding: 0.2rem 0.6rem; border-radius: 2rem;
+      background: rgba(46,125,50,0.1); color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+    .learn-card-body h3 { font-size: 0.95rem; font-weight: 700; color: var(--text); line-height: 1.4; }
+
+    /* ── TESTIMONIALS ── */
+    #testimonials { background: #fff; }
+    .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 2.5rem; }
+    .testimonial-card {
+      background: var(--bg); border-radius: var(--radius);
+      padding: 1.5rem; border: 1px solid var(--border);
+    }
+    .testimonial-stars { color: var(--accent); font-size: 1rem; margin-bottom: 0.75rem; letter-spacing: 2px; }
+    .testimonial-card p { font-size: 0.9rem; color: var(--text); line-height: 1.7; margin-bottom: 1rem; font-style: italic; }
+    .testimonial-author { display: flex; align-items: center; gap: 10px; }
+    .testimonial-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; font-weight: 700; color: #fff;
+    }
+    .testimonial-name { font-size: 0.875rem; font-weight: 700; color: var(--text); }
+    .testimonial-role { font-size: 0.75rem; color: var(--muted); }
+
+    /* ── CTA ── */
+    #cta {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, var(--primary-light) 100%);
+      padding: 5rem 2rem; text-align: center; position: relative; overflow: hidden;
+    }
+    #cta::before {
+      content: '';
+      position: absolute; top: -100px; right: -100px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    #cta .section-inner { position: relative; z-index: 1; }
+    #cta h2 { font-size: clamp(1.75rem, 4vw, 2.75rem); font-weight: 800; color: #fff; margin-bottom: 1rem; }
+    #cta p { font-size: 1.05rem; color: rgba(255,255,255,0.8); max-width: 500px; margin: 0 auto 2rem; line-height: 1.7; }
+    .cta-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn-white {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #fff; color: var(--primary);
+      padding: 0.9rem 2rem; border-radius: 2rem;
+      font-weight: 700; font-size: 1rem; text-decoration: none;
+      transition: transform .15s, box-shadow .2s;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    .btn-white:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,0.2); }
+    .btn-outline-white {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: transparent; color: #fff;
+      padding: 0.9rem 2rem; border-radius: 2rem;
+      font-weight: 600; font-size: 1rem; text-decoration: none;
+      border: 2px solid rgba(255,255,255,0.5);
+      transition: background .2s, transform .15s;
+    }
+    .btn-outline-white:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--primary-dark); color: rgba(255,255,255,0.7);
+      padding: 3rem 2rem 2rem;
+    }
+    .footer-inner { max-width: 1200px; margin: 0 auto; }
+    .footer-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; flex-wrap: wrap; margin-bottom: 2rem; }
+    .footer-brand { max-width: 280px; }
+    .footer-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 0.75rem; }
+    .footer-logo svg { width: 32px; height: 32px; }
+    .footer-logo span { font-size: 1rem; font-weight: 700; color: #fff; }
+    .footer-brand p { font-size: 0.85rem; line-height: 1.6; }
+    .footer-links h4 { font-size: 0.85rem; font-weight: 700; color: #fff; margin-bottom: 0.75rem; }
+    .footer-links ul { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+    .footer-links a { font-size: 0.85rem; color: rgba(255,255,255,0.6); text-decoration: none; transition: color .2s; }
+    .footer-links a:hover { color: #fff; }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: gap; gap: 1rem; }
+    .footer-bottom p { font-size: 0.8rem; }
+    .footer-bottom a { color: var(--secondary); text-decoration: none; }
+
+    /* ── SCROLL ANIMATIONS ── */
+    .fade-up { opacity: 0; transform: translateY(30px); transition: opacity .6s ease, transform .6s ease; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .hero-inner { grid-template-columns: 1fr; text-align: center; gap: 3rem; }
+      .hero p { margin: 0 auto 2rem; }
+      .hero-actions { justify-content: center; }
+      .hero-stats { justify-content: center; }
+      .hero-visual { order: -1; }
+      .phone { width: 220px; height: 440px; }
+      .nav-links { display: none; }
+      .nav-mobile-toggle { display: block; }
+      .nav-links.open {
+        display: flex; flex-direction: column;
+        position: fixed; top: 64px; left: 0; right: 0;
+        background: #fff; padding: 1.5rem 2rem;
+        border-bottom: 1px solid var(--border);
+        gap: 1.25rem; z-index: 99;
+      }
+      .footer-top { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <a href="#" class="nav-logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="100" fill="#2E7D32"/>
+        <path d="M256 100 C180 100 120 160 120 256 C120 320 160 370 220 390 C220 390 200 340 220 300 C240 260 280 250 300 220 C320 190 310 150 256 100Z" fill="#A5D6A7"/>
+        <path d="M256 100 C332 100 392 160 392 256 C392 320 352 370 292 390 C292 390 312 340 292 300 C272 260 232 250 212 220 C192 190 202 150 256 100Z" fill="#ffffff" opacity="0.3"/>
+        <line x1="256" y1="100" x2="256" y2="400" stroke="#1B5E20" stroke-width="8" stroke-linecap="round"/>
+      </svg>
+      <span>LeafGuard AI</span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#features">Features</a>
+      <a href="#how">How It Works</a>
+      <a href="#diseases">Diseases</a>
+      <a href="#learn">Learn</a>
+      <a href="#cta" class="nav-cta">Try the App</a>
+    </div>
+    <button class="nav-mobile-toggle" id="mobileToggle" aria-label="Toggle menu">
+      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M3 12h18M3 6h18M3 18h18"/>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <div class="hero-badge"><span></span> AI-Powered Plant Health</div>
+        <h1>Protect Your Crops with <em>Instant AI</em> Disease Detection</h1>
+        <p>LeafGuard AI identifies over 30 plant diseases in seconds using just your smartphone camera — helping farmers, gardeners, and agriculture students act fast before damage spreads.</p>
+        <div class="hero-actions">
+          <a href="https://leafguardai.netlify.app/" class="btn-primary" target="_blank" rel="noopener">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4V8z" fill="currentColor" stroke="none"/></svg>
+            Try the App
+          </a>
+          <a href="#how" class="btn-secondary">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            How It Works
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><strong>30+</strong><span>Diseases Detected</span></div>
+          <div class="hero-stat"><strong>&lt;3s</strong><span>Detection Speed</span></div>
+          <div class="hero-stat"><strong>100%</strong><span>On-Device AI</span></div>
+        </div>
+      </div>
+
+      <!-- Phone Mockup -->
+      <div class="hero-visual">
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="phone-header">
+                <span class="phone-header-title">🌿 LeafGuard AI</span>
+                <div class="phone-avatar">F</div>
+              </div>
+              <div class="phone-greeting">Good Morning,<br/>Farmer 👋</div>
+              <div class="phone-card">
+                <div class="phone-card-title">🔬 Disease Detection</div>
+                <div class="phone-card-sub">AI identifies 30+ diseases instantly</div>
+                <div class="phone-scan-btn">
+                  <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                  Scan Leaf
+                </div>
+              </div>
+              <div class="phone-upload-card">
+                <div class="phone-upload-title">📁 Have a photo?</div>
+                <div class="phone-upload-sub">Upload from gallery for quick results</div>
+              </div>
+              <div class="phone-stats">
+                <div class="phone-stat-card">
+                  <div class="phone-stat-num">24</div>
+                  <div class="phone-stat-label">Plants Monitored</div>
+                </div>
+                <div class="phone-stat-card">
+                  <div class="phone-stat-num">92%</div>
+                  <div class="phone-stat-label">Health Score</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="phone-glow"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="section-inner">
+      <div class="text-center fade-up">
+        <span class="section-label">Features</span>
+        <h2 class="section-title">Everything You Need to <em>Guard Your Plants</em></h2>
+        <p class="section-sub">A complete toolkit for plant health monitoring, built for real-world field conditions.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card fade-up">
+          <div class="feature-icon" style="background:rgba(46,125,50,0.1)">📷</div>
+          <h3>Live Camera Scanning</h3>
+          <p>Point your camera at any leaf and get an instant AI diagnosis. Works in real-time with a guided frame overlay for perfect shots.</p>
+        </div>
+        <div class="feature-card fade-up">
+          <div class="feature-icon" style="background:rgba(255,152,0,0.1)">🤖</div>
+          <h3>On-Device AI Model</h3>
+          <p>Powered by a custom ONNX model running entirely on your device. No internet required — fast, private, and reliable even in remote fields.</p>
+        </div>
+        <div class="feature-card fade-up">
+          <div class="feature-icon" style="background:rgba(239,68,68,0.1)">⚠️</div>
+          <h3>Severity Assessment</h3>
+          <p>Every detection comes with a severity rating — Low, Medium, or High — so you know exactly how urgently to act.</p>
+        </div>
+        <div class="feature-card fade-up">
+          <div class="feature-icon" style="background:rgba(59,130,246,0.1)">💊</div>
+          <h3>Treatment Recommendations</h3>
+          <p>Step-by-step treatment plans tailored to each detected disease, plus prevention tips to stop future outbreaks.</p>
+        </div>
+        <div class="feature-card fade-up">
+          <div class="feature-icon" style="background:rgba(168,85,247,0.1)">📋</div>
+          <h3>Scan History</h3>
+          <p>Every scan is saved automatically. Review past results, track plant health over time, and monitor recurring issues.</p>
+        </div>
+        <div class="feature-card fade-up">
+          <div class="feature-icon" style="background:rgba(234,179,8,0.1)">📚</div>
+          <h3>Educational Library</h3>
+          <p>Browse articles on common diseases, prevention methods, plant care, and seasonal guides — all curated for practical use.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="section-inner">
+      <div class="text-center fade-up">
+        <span class="section-label">How It Works</span>
+        <h2 class="section-title">From Scan to <em>Solution</em> in Seconds</h2>
+        <p class="section-sub">Three simple steps stand between you and a healthy crop.</p>
+      </div>
+      <div class="steps">
+        <div class="step fade-up">
+          <div class="step-icon">📸</div>
+          <div class="step-num">1</div>
+          <h3>Capture or Upload</h3>
+          <p>Use your camera to scan a leaf in real-time, or upload an existing photo from your gallery.</p>
+        </div>
+        <div class="step fade-up">
+          <div class="step-icon">🧠</div>
+          <div class="step-num">2</div>
+          <h3>AI Analysis</h3>
+          <p>Our on-device AI model analyzes the image instantly, identifying the disease with a confidence score and bounding box.</p>
+        </div>
+        <div class="step fade-up">
+          <div class="step-icon">✅</div>
+          <div class="step-num">3</div>
+          <h3>Get Results & Act</h3>
+          <p>Receive a full report: disease name, severity, causes, treatment steps, and prevention tips — all in one screen.</p>
+        </div>
+        <div class="step fade-up">
+          <div class="step-icon">💾</div>
+          <div class="step-num">4</div>
+          <h3>Save & Track</h3>
+          <p>Save results to your history to monitor plant health over time and catch recurring problems early.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DISEASES -->
+  <section id="diseases">
+    <div class="section-inner">
+      <div class="fade-up">
+        <span class="section-label">Detection Coverage</span>
+        <h2 class="section-title">30+ Diseases <em>Detected</em></h2>
+        <p class="section-sub">LeafGuard AI covers a wide range of common and critical plant diseases across multiple crops.</p>
+      </div>
+      <div class="diseases-grid fade-up">
+        <div class="disease-chip"><span class="dot dot-high"></span>Tomato Late Blight</div>
+        <div class="disease-chip"><span class="dot dot-high"></span>Corn Northern Blight</div>
+        <div class="disease-chip"><span class="dot dot-medium"></span>Apple Scab</div>
+        <div class="disease-chip"><span class="dot dot-medium"></span>Grape Black Rot</div>
+        <div class="disease-chip"><span class="dot dot-high"></span>Potato Early Blight</div>
+        <div class="disease-chip"><span class="dot dot-low"></span>Tomato Healthy</div>
+        <div class="disease-chip"><span class="dot dot-medium"></span>Peach Bacterial Spot</div>
+        <div class="disease-chip"><span class="dot dot-high"></span>Tomato Bacterial Spot</div>
+        <div class="disease-chip"><span class="dot dot-medium"></span>Cherry Powdery Mildew</div>
+        <div class="disease-chip"><span class="dot dot-low"></span>Apple Healthy</div>
+        <div class="disease-chip"><span class="dot dot-high"></span>Grape Leaf Blight</div>
+        <div class="disease-chip"><span class="dot dot-medium"></span>Corn Common Rust</div>
+        <div class="disease-chip"><span class="dot dot-low"></span>Corn Healthy</div>
+        <div class="disease-chip"><span class="dot dot-high"></span>Tomato Leaf Mold</div>
+        <div class="disease-chip"><span class="dot dot-medium"></span>Strawberry Leaf Scorch</div>
+        <div class="disease-chip"><span class="dot dot-high"></span>Potato Late Blight</div>
+        <div class="disease-chip"><span class="dot dot-medium"></span>Squash Powdery Mildew</div>
+        <div class="disease-chip"><span class="dot dot-low"></span>Grape Healthy</div>
+        <div class="disease-chip"><span class="dot dot-high"></span>Tomato Mosaic Virus</div>
+        <div class="disease-chip"><span class="dot dot-medium"></span>Apple Cedar Rust</div>
+      </div>
+      <p class="diseases-note fade-up">
+        <span class="dot dot-high" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:4px;vertical-align:middle"></span> High severity &nbsp;
+        <span class="dot dot-medium" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#EAB308;margin-right:4px;vertical-align:middle"></span> Medium severity &nbsp;
+        <span class="dot dot-low" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--primary);margin-right:4px;vertical-align:middle"></span> Low / Healthy &nbsp;&nbsp;
+        and <strong>many more</strong> covered in the app.
+      </p>
+    </div>
+  </section>
+
+  <!-- LEARN -->
+  <section id="learn">
+    <div class="section-inner">
+      <div class="text-center fade-up">
+        <span class="section-label">Knowledge Base</span>
+        <h2 class="section-title">Learn to <em>Prevent</em>, Not Just Detect</h2>
+        <p class="section-sub">The built-in library keeps you informed with practical guides across four key categories.</p>
+      </div>
+      <div class="learn-grid">
+        <div class="learn-card fade-up">
+          <div class="learn-card-img" style="background:#FEE2E2">🦠</div>
+          <div class="learn-card-body">
+            <span class="learn-card-tag">Common Diseases</span>
+            <h3>Identifying the Most Destructive Crop Diseases</h3>
+          </div>
+        </div>
+        <div class="learn-card fade-up">
+          <div class="learn-card-img" style="background:#DCFCE7">🌿</div>
+          <div class="learn-card-body">
+            <span class="learn-card-tag">Prevention Methods</span>
+            <h3>Proactive Strategies to Keep Your Plants Healthy</h3>
+          </div>
+        </div>
+        <div class="learn-card fade-up">
+          <div class="learn-card-img" style="background:#DBEAFE">💧</div>
+          <div class="learn-card-body">
+            <span class="learn-card-tag">Plant Care</span>
+            <h3>Watering, Soil, and Nutrition Best Practices</h3>
+          </div>
+        </div>
+        <div class="learn-card fade-up">
+          <div class="learn-card-img" style="background:#FEF9C3">☀️</div>
+          <div class="learn-card-body">
+            <span class="learn-card-tag">Seasonal Guide</span>
+            <h3>What to Watch For in Every Season</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section id="testimonials" style="background:#fff">
+    <div class="section-inner">
+      <div class="text-center fade-up">
+        <span class="section-label">Testimonials</span>
+        <h2 class="section-title">Trusted by <em>Growers</em> Everywhere</h2>
+      </div>
+      <div class="testimonials-grid">
+        <div class="testimonial-card fade-up">
+          <div class="testimonial-stars">★★★★★</div>
+          <p>"I caught a late blight outbreak on my tomatoes two weeks earlier than I would have otherwise. LeafGuard AI literally saved my harvest this season."</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar" style="background:#2E7D32">A</div>
+            <div>
+              <div class="testimonial-name">Ahmed K.</div>
+              <div class="testimonial-role">Tomato Farmer, Tunisia</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card fade-up">
+          <div class="testimonial-stars">★★★★★</div>
+          <p>"As an agriculture student, this app is a game-changer for field work. The disease library and treatment guides are incredibly detailed and practical."</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar" style="background:#FF9800">S</div>
+            <div>
+              <div class="testimonial-name">Sara M.</div>
+              <div class="testimonial-role">Agriculture Student</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card fade-up">
+          <div class="testimonial-stars">★★★★★</div>
+          <p>"Works offline in my greenhouse with no signal. The on-device AI is fast and accurate — I use it every morning during my plant checks."</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar" style="background:#1B5E20">R</div>
+            <div>
+              <div class="testimonial-name">Rami T.</div>
+              <div class="testimonial-role">Home Gardener</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="cta">
+    <div class="section-inner">
+      <h2>Start Protecting Your Plants Today</h2>
+      <p>Free to use. No account required to scan. Just open the app, point your camera, and let the AI do the rest.</p>
+      <div class="cta-actions">
+        <a href="https://leafguardai.netlify.app/" class="btn-white" target="_blank" rel="noopener">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Open the App
+        </a>
+        <a href="https://github.com/TLILIFIRAS/Leaf-Guard-AI" class="btn-outline-white" target="_blank" rel="noopener">
+          <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12"/></svg>
+          View on GitHub
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+              <rect width="512" height="512" rx="100" fill="#2E7D32"/>
+              <path d="M256 100 C180 100 120 160 120 256 C120 320 160 370 220 390 C220 390 200 340 220 300 C240 260 280 250 300 220 C320 190 310 150 256 100Z" fill="#A5D6A7"/>
+              <path d="M256 100 C332 100 392 160 392 256 C392 320 352 370 292 390 C292 390 312 340 292 300 C272 260 232 250 212 220 C192 190 202 150 256 100Z" fill="#ffffff" opacity="0.3"/>
+              <line x1="256" y1="100" x2="256" y2="400" stroke="#1B5E20" stroke-width="8" stroke-linecap="round"/>
+            </svg>
+            <span>LeafGuard AI</span>
+          </div>
+          <p>AI-powered plant disease detection for farmers, gardeners, and agriculture students. Protect your crops with the power of machine learning.</p>
+        </div>
+        <div class="footer-links">
+          <h4>App</h4>
+          <ul>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#how">How It Works</a></li>
+            <li><a href="#diseases">Diseases</a></li>
+            <li><a href="#learn">Learn</a></li>
+          </ul>
+        </div>
+        <div class="footer-links">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="https://github.com/TLILIFIRAS/Leaf-Guard-AI" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="#cta">Open App</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 LeafGuard AI. Built with 🌿 for growers everywhere.</p>
+        <p>Made with ❤️ by <a href="https://www.linkedin.com/in/firastlili" target="_blank" rel="noopener">Eng. Firas Tlili</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile nav toggle
+    const toggle = document.getElementById('mobileToggle');
+    const navLinks = document.getElementById('navLinks');
+    toggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+    navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+    // Scroll animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 80);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // Navbar shadow on scroll
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').style.boxShadow =
+        window.scrollY > 10 ? '0 2px 20px rgba(0,0,0,0.08)' : 'none';
+    });
+  </script>
+</body>
+</html>
